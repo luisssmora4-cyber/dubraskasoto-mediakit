@@ -19,16 +19,10 @@ interface Page04CampaignsProps {
 
 /**
  * Página 4 — Contenido Creativo de Marcas (fiel a page_04.png):
- * - Izquierda (degradado azul cielo -> blanco):
- *   · Filtros interactivos reales arriba (Campañas, UGC & Reels, Belleza, Eventos & TV).
- *   · Título "Contenido Creativo De marcas" con efecto de peso variable (como ¿Quién soy?).
- *   · Lista rotativa inferior (foto pequeña + frase + flecha): al tocar la foto o flecha
- *     se abre en grande a la derecha; al avanzar la lista, la primera pasa al último lugar.
- * - Derecha:
- *   · Fotografía grande seleccionada (clic abre foto completa pura).
- *   · Miniaturas abajo de fotos de la MISMA sesión: muestra 2 abajo; si hay más de 2 aparece
- *     "ver más" para desplegarlas/alternarlas; si solo hay 2 se queda sin "ver más".
- *   · Botón de Instagram abajo a la derecha SOLO si la producción está en su Instagram.
+ * - Encuadre calibrado individualmente por fotografía (`pos` + `scale`) para que Dubraska
+ *   siempre quede centrada y proporcionada tal como en el PDF.
+ * - Lista rotativa interactiva a la izquierda, miniaturas de la misma sesión con "ver más"
+ *   condicional (>2 fotos) y botón de Instagram únicamente en campañas publicadas.
  */
 export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
   const [ref, seen] = useInView<HTMLElement>(0.12);
@@ -71,7 +65,6 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
     }
   };
 
-  // Rotar lista hacia abajo: el primero pasa al último lugar y se selecciona el nuevo primero
   const handleRotateList = () => {
     setOrderIds((prev) => {
       if (prev.length <= 1) return prev;
@@ -89,7 +82,7 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
   };
 
   const visibleList = orderedShoots.slice(0, 3);
-  const currentMainPhoto = currentShoot.photos[activePhotoIdx] ?? currentShoot.photos[0];
+  const currentPhoto = currentShoot.photos[activePhotoIdx] ?? currentShoot.photos[0];
   const hasMoreThanTwo = currentShoot.photos.length > 2;
   const visibleThumbs = showAllThumbs ? currentShoot.photos : currentShoot.photos.slice(0, 2);
 
@@ -100,15 +93,15 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
       aria-label={lang === "es" ? "Contenido Creativo de Marcas" : "Creative Brand Content"}
       className="relative w-full overflow-hidden bg-white"
     >
-      <div className="mx-auto grid min-h-[min(92svh,880px)] max-w-[1600px] grid-cols-1 lg:grid-cols-12">
-        {/* LADO IZQUIERDO: degradado azul cielo -> blanco + filtros + título + lista rotativa */}
+      <div className="mx-auto grid min-h-[min(94svh,880px)] max-w-[1600px] grid-cols-1 lg:grid-cols-12">
+        {/* LADO IZQUIERDO */}
         <div
           className="flex flex-col justify-between px-6 pb-10 pt-20 sm:px-10 sm:pb-12 sm:pt-24 lg:col-span-5 lg:px-12 lg:pb-14 lg:pt-24"
           style={{
             background: "linear-gradient(180deg, #B2DDFF 0%, #D9EEFF 52%, #FFFFFF 100%)",
           }}
         >
-          {/* Botones interactivos superiores por categoría real */}
+          {/* Categorías interactivas reales */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             {CAMPAIGN_CATEGORIES.map((cat) => {
               const isAct = activeCategory === cat.id || (activeCategory === "all" && currentShoot.category === cat.id);
@@ -130,7 +123,7 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
             })}
           </div>
 
-          {/* Título principal con peso variable (igual a ¿Quién soy?) */}
+          {/* Título peso variable */}
           <div className="my-8 lg:my-10">
             <AnimatedWeightText
               lines={
@@ -145,13 +138,14 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
             />
           </div>
 
-          {/* Lista inferior izquierda: foto pequeña + frase + flecha + rotación cíclica */}
+          {/* Lista rotativa inferior */}
           <div className="w-full">
             <div className="divide-y divide-[#0A0D12]/22 border-b border-[#0A0D12]/22">
               {visibleList.map((shoot) => {
                 const isSelected = shoot.id === currentShoot.id;
                 const prefix = lang === "es" ? shoot.prefixEs : shoot.prefixEn;
                 const title = lang === "es" ? shoot.titleEs : shoot.titleEn;
+                const thumb = shoot.photos[0];
                 return (
                   <button
                     key={shoot.id}
@@ -168,11 +162,12 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
                         }`}
                       >
                         <img
-                          src={asset(shoot.photos[0])}
+                          src={asset(thumb.src)}
                           alt={title}
                           loading="lazy"
                           draggable={false}
-                          className="block h-full w-full object-cover object-top"
+                          className="block h-full w-full object-cover"
+                          style={{ objectPosition: thumb.pos }}
                         />
                       </div>
 
@@ -196,7 +191,6 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
               })}
             </div>
 
-            {/* Control para rotar opciones (la primera pasa al último lugar) */}
             {orderedShoots.length > 3 && (
               <div className="mt-4 flex items-center justify-between">
                 <span className="text-[11.5px] font-medium text-[#0A0D12]/48">
@@ -211,39 +205,43 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
           </div>
         </div>
 
-        {/* LADO DERECHO: Fotografía grande seleccionada + miniaturas de la misma sesión + botón Instagram condicional */}
-        <div className="relative min-h-[540px] bg-white lg:col-span-7 lg:min-h-full">
+        {/* LADO DERECHO: Fotografía grande centrada exactamente en Dubraska (encuadre fiel al PDF) */}
+        <div className="relative min-h-[540px] bg-white lg:col-span-7 lg:h-[min(94svh,880px)]">
           <div className="relative h-full w-full overflow-hidden lg:rounded-l-[32px]">
             <AnimatePresence mode="wait">
               <motion.img
-                key={currentMainPhoto}
-                src={asset(currentMainPhoto)}
+                key={currentPhoto.src}
+                src={asset(currentPhoto.src)}
                 alt={lang === "es" ? currentShoot.titleEs : currentShoot.titleEn}
-                initial={{ opacity: 0.25, scale: 1.03 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0.25 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0.25 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() =>
                   onOpenPhoto(
-                    currentMainPhoto,
+                    currentPhoto.src,
                     lang === "es" ? currentShoot.titleEs : currentShoot.titleEn,
                   )
                 }
                 draggable={false}
-                className="block h-[560px] w-full cursor-pointer object-cover object-top sm:h-[680px] lg:h-full lg:max-h-[900px]"
+                className="block h-[560px] w-full cursor-pointer object-cover sm:h-[680px] lg:h-full"
+                style={{
+                  objectPosition: currentPhoto.pos,
+                  transform: currentPhoto.scale ? `scale(${currentPhoto.scale})` : undefined,
+                  transformOrigin: currentPhoto.pos,
+                }}
               />
             </AnimatePresence>
 
-            {/* Controles inferiores sobre la foto: miniaturas de la misma carpeta + "ver más" + Instagram condicional */}
+            {/* Controles inferiores */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-end justify-between gap-3 bg-gradient-to-t from-black/55 via-black/15 to-transparent p-5 sm:p-7">
-              {/* Abajo izquierda: 2 miniaturas de la misma sesión + "ver más" si tiene más de 2 */}
               <div className="pointer-events-auto flex flex-wrap items-center gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5 rounded-[22px] bg-black/35 p-1.5 backdrop-blur-md">
-                  {visibleThumbs.map((photoSrc, idx) => {
+                  {visibleThumbs.map((photoObj, idx) => {
                     const isAct = idx === activePhotoIdx;
                     return (
                       <button
-                        key={photoSrc}
+                        key={photoObj.src}
                         type="button"
                         onClick={() => setActivePhotoIdx(idx)}
                         aria-label={`Ver foto ${idx + 1} de la sesión`}
@@ -254,11 +252,12 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
                         }`}
                       >
                         <img
-                          src={asset(photoSrc)}
+                          src={asset(photoObj.src)}
                           alt=""
                           loading="lazy"
                           draggable={false}
-                          className="block h-full w-full object-cover object-top"
+                          className="block h-full w-full object-cover"
+                          style={{ objectPosition: photoObj.pos }}
                         />
                       </button>
                     );
@@ -282,14 +281,13 @@ export function Page04Campaigns({ lang, onOpenPhoto }: Page04CampaignsProps) {
                 )}
               </div>
 
-              {/* Abajo derecha: botón de Instagram SOLO si esta producción está en su Instagram */}
               {currentShoot.instagramUrl && (
                 <a
                   href={currentShoot.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={lang === "es" ? "Ver publicación en Instagram" : "View post on Instagram"}
-                  className="pointer-events-auto mr-[74px] inline-flex items-center gap-1.5 rounded-full border border-white/55 bg-black/42 px-3 py-2 text-white backdrop-blur-md transition hover:scale-105 hover:bg-black/75 active:scale-95 sm:mr-24"
+                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/55 bg-black/42 px-3 py-2 text-white backdrop-blur-md transition hover:scale-105 hover:bg-black/75 active:scale-95 sm:mr-24"
                 >
                   <span className="grid size-6 place-items-center rounded-full border border-white/75">
                     <ChevronRight className="size-3.5" strokeWidth={2.3} />

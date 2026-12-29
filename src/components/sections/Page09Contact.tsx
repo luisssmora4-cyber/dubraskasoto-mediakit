@@ -64,99 +64,112 @@ export function Page09Contact({ lang, onOpenPhoto }: Page09ContactProps) {
       className="relative w-full overflow-hidden bg-white px-4 py-12 sm:px-8 sm:py-16 lg:px-10"
     >
       <div className="mx-auto grid max-w-[1460px] grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        {/* LADO IZQUIERDO: 4 tarjetas cuadradas que se expanden al hover (PC) o tap (teléfono) y se cierran al salir */}
+        {/* LADO IZQUIERDO: 2 columnas verticales de altura fija (fiel a page_09.png).
+            En reposo son 4 cuadros iguales (50%/50%); al expandir una tarjeta, su pareja vertical
+            se comprime suavemente sin crear NINGÚN espacio en blanco ni agrandar la página. */}
         <div
-          className="grid grid-cols-2 items-start gap-3.5 sm:gap-4 lg:col-span-7"
+          className="grid h-[470px] grid-cols-2 gap-3.5 sm:h-[640px] sm:gap-4 lg:col-span-7 lg:h-[740px]"
           onMouseLeave={() => {
             if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
               setExpandedId(null);
             }
           }}
         >
-          {CONTACT_CARDS.map((card) => {
-            const isExpanded = expandedId === card.id;
-            const title = lang === "es" ? card.titleEs : card.titleEn;
-            const desc = lang === "es" ? card.descEs : card.descEn;
+          {[
+            [CONTACT_CARDS[0], CONTACT_CARDS[3]], // Columna 1: Profesionalismo (arriba) + Resultados Reales (abajo)
+            [CONTACT_CARDS[1], CONTACT_CARDS[2]], // Columna 2: Criterio Estético (arriba) + Presencia Editorial (abajo)
+          ].map((columnCards, colIdx) => (
+            <div key={colIdx} className="flex h-full min-h-0 flex-col gap-3.5 sm:gap-4">
+              {columnCards.map((card) => {
+                const isExpanded = expandedId === card.id;
+                const siblingExpanded = columnCards.some((c) => c.id !== card.id && c.id === expandedId);
+                const title = lang === "es" ? card.titleEs : card.titleEn;
+                const desc = lang === "es" ? card.descEs : card.descEn;
 
-            return (
-              <motion.div
-                key={card.id}
-                layout
-                transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                onMouseEnter={() => {
-                  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-                    setExpandedId(card.id);
-                  }
-                }}
-                onMouseLeave={() => {
-                  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-                    setExpandedId((cur) => (cur === card.id ? null : cur));
-                  }
-                }}
-                onClick={() => setExpandedId((cur) => (cur === card.id ? null : card.id))}
-                role="button"
-                tabIndex={0}
-                aria-expanded={isExpanded}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setExpandedId((cur) => (cur === card.id ? null : card.id));
-                  }
-                }}
-                className={`group relative w-full cursor-pointer overflow-hidden rounded-[26px] bg-[#16191F] shadow-[0_16px_40px_rgba(15,23,42,0.1)] transition-all duration-500 ease-out focus:outline-none ${
-                  isExpanded ? "aspect-[3/4.35]" : "aspect-square"
-                }`}
-              >
-                <img
-                  src={asset(card.photo)}
-                  alt={title}
-                  loading="lazy"
-                  draggable={false}
-                  onDoubleClick={(e) => {
-                    e.stopPropagation();
-                    onOpenPhoto(card.photo, title);
-                  }}
-                  className="block h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  style={{ objectPosition: card.objectPos ?? "50% 18%" }}
-                />
+                return (
+                  <div
+                    key={card.id}
+                    onMouseEnter={() => {
+                      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                        setExpandedId(card.id);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                        setExpandedId((cur) => (cur === card.id ? null : cur));
+                      }
+                    }}
+                    onClick={() => setExpandedId((cur) => (cur === card.id ? null : card.id))}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setExpandedId((cur) => (cur === card.id ? null : card.id));
+                      }
+                    }}
+                    style={{
+                      flexGrow: isExpanded ? 4.4 : 1,
+                      flexBasis: 0,
+                      transition: "flex-grow 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="group relative min-h-0 w-full cursor-pointer overflow-hidden rounded-[26px] bg-[#16191F] shadow-[0_16px_40px_rgba(15,23,42,0.1)] focus:outline-none"
+                  >
+                    <img
+                      src={asset(card.photo)}
+                      alt={title}
+                      loading="lazy"
+                      draggable={false}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        onOpenPhoto(card.photo, title);
+                      }}
+                      className={`block h-full w-full object-cover transition-transform duration-700 ease-out ${
+                        siblingExpanded ? "scale-[1.02] brightness-95" : "group-hover:scale-[1.03]"
+                      }`}
+                      style={{ objectPosition: card.objectPos ?? "50% 18%" }}
+                    />
 
-                {/* Info desplegable solo cuando está expandida (idéntica a "Profesionalismo" en page_09.png) */}
-                <AnimatePresence>
-                  {isExpanded && (
-                    <motion.div
-                      key="card-info"
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 14 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 bg-gradient-to-t from-black/88 via-black/52 to-transparent p-4 pt-14 text-white sm:p-5"
-                    >
-                      <div className="min-w-0">
-                        <h3 className="m-0 text-[18px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[22px]">
-                          {title}
-                        </h3>
-                        <p className="mt-1 m-0 text-[11px] font-light leading-[1.35] text-white/85 sm:text-[12.5px]">
-                          {desc}
-                        </p>
-                      </div>
+                    {/* Info desplegable solo cuando está expandida (idéntica a "Profesionalismo" en page_09.png) */}
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          key="card-info"
+                          initial={{ opacity: 0, y: 18 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 14 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 bg-gradient-to-t from-black/88 via-black/52 to-transparent p-4 pt-14 text-white sm:p-5"
+                        >
+                          <div className="min-w-0">
+                            <h3 className="m-0 text-[18px] font-bold leading-tight tracking-[-0.02em] text-white sm:text-[22px]">
+                              {title}
+                            </h3>
+                            <p className="mt-1 m-0 text-[11px] font-light leading-[1.35] text-white/85 sm:text-[12.5px]">
+                              {desc}
+                            </p>
+                          </div>
 
-                      <button
-                        type="button"
-                        aria-label={`Ver fotografía ${title}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenPhoto(card.photo, title);
-                        }}
-                        className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/75 bg-black/25 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0A0D12] sm:size-9"
-                      >
-                        <ChevronLeft className="size-4" strokeWidth={2} />
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
+                          <button
+                            type="button"
+                            aria-label={`Ver fotografía ${title}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenPhoto(card.photo, title);
+                            }}
+                            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/75 bg-black/25 text-white backdrop-blur-md transition hover:bg-white hover:text-[#0A0D12] sm:size-9"
+                          >
+                            <ChevronLeft className="size-4" strokeWidth={2} />
+                          </button>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
         {/* LADO DERECHO: Tarjeta Apple gris claro con título, botones blancos SheenPill y dock social */}

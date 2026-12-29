@@ -11,7 +11,7 @@
    - Tinta profunda: #0A0D12
    ========================================================================== */
 @theme {
-  --font-sans: "Inter Variable", "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter Variable",
     "Helvetica Neue", Arial, sans-serif;
   --color-sky-soft: #d5ecfe;
   --color-sky-vivid: #b2ddff;

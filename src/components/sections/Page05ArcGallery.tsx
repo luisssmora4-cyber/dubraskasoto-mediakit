@@ -1,6 +1,6 @@
 import { ChevronRight, MessageCircle } from "lucide-react";
 import { ARC_GALLERY_PHOTOS, CONTACT, type Lang } from "@/data/mediaKitData";
-import { TypewriterText } from "@/components/ui/TypewriterText";
+import { AnimatedWeightText } from "@/components/ui/AnimatedWeightText";
 import { SheenPillButton } from "@/components/ui/SheenPillButton";
 import { ArcFlowCarousel } from "@/components/ui/ArcFlowCarousel";
 import { useInView } from "@/hooks/useInView";
@@ -13,12 +13,9 @@ interface Page05ArcGalleryProps {
 
 /**
  * Página 5 — Mi contenido 2 (fiel a page_05.png):
- * - Fondo cálido crema editorial (#FFF4E9 -> #FFF9F3).
- * - Título escrito con Typewriter ("Cada imagen cuenta una historia. Hagamos que sea la tuya.").
- * - Botón interactivo SheenPillButton negro "Contáctame" + ícono WhatsApp verde -> abre chat con
- *   mensaje bonito y ordenado de trabajo.
- * - ArcFlowCarousel (hyperiux/arc-flow-carousel) con 15 fotografías inéditas sin texto ni marcos,
- *   moviéndose automáticamente y manipulable con cursor o dedo; al presionar agranda la foto.
+ * - Título con el mismo efecto interactivo de peso variable (AnimatedWeightText) que las demás páginas.
+ * - Botón SheenPillButton negro "Contáctame" + WhatsApp verde.
+ * - ArcFlowCarousel fluido sin temblor con 10 sesiones 100% distintas, cuadros más grandes y cercanos.
  */
 export function Page05ArcGallery({ lang, active = true, onOpenPhoto }: Page05ArcGalleryProps) {
   const [ref, seen] = useInView<HTMLElement>(0.12);
@@ -39,31 +36,19 @@ export function Page05ArcGallery({ lang, active = true, onOpenPhoto }: Page05Arc
         background: "linear-gradient(180deg, #FFF4E9 0%, #FFF8F2 55%, #FFF5EC 100%)",
       }}
     >
-      {/* Cabecera: título Typewriter + botón SheenPill negro + WhatsApp */}
-      <div className="mx-auto max-w-[920px] px-5 text-center">
-        <h2 className="m-0 text-[30px] leading-[1.08] tracking-[-0.035em] text-[#0A0D12] sm:text-[46px] lg:text-[54px]">
-          <TypewriterText
-            key={`arc-title-${lang}`}
-            start={seen}
-            speed={12}
-            delayMs={80}
-            segments={
-              lang === "es"
-                ? [
-                    { text: "Cada ", className: "font-light" },
-                    { text: "imagen cuenta una historia.\nHagamos ", className: "font-semibold" },
-                    { text: "que sea ", className: "font-light" },
-                    { text: "la tuya.", className: "font-semibold" },
-                  ]
-                : [
-                    { text: "Every ", className: "font-light" },
-                    { text: "image tells a story.\nLet's make ", className: "font-semibold" },
-                    { text: "it ", className: "font-light" },
-                    { text: "yours.", className: "font-semibold" },
-                  ]
-            }
-          />
-        </h2>
+      {/* Cabecera: título con el mismo efecto variable que las demás páginas + botón Contáctame */}
+      <div className="mx-auto max-w-[960px] px-5 text-center">
+        <AnimatedWeightText
+          lines={
+            lang === "es"
+              ? ["Cada imagen cuenta una historia.", "Hagamos que sea la tuya."]
+              : ["Every image tells a story.", "Let's make it yours."]
+          }
+          start={seen}
+          baseWeight={640}
+          thinWeight={160}
+          className="text-center text-[30px] tracking-[-0.038em] text-[#0A0D12] sm:text-[46px] lg:text-[54px]"
+        />
 
         <div className="mt-6 flex items-center justify-center gap-2 sm:mt-8">
           <SheenPillButton variant="dark" size="md" href={waHref} target="_blank" rel="noopener noreferrer">
@@ -83,8 +68,8 @@ export function Page05ArcGallery({ lang, active = true, onOpenPhoto }: Page05Arc
         </div>
       </div>
 
-      {/* Carrusel Arc Flow con 15 imágenes inéditas sin texto ni marcos */}
-      <div className="mt-8 w-full sm:mt-10">
+      {/* Carrusel Arc Flow ultra fluido sin temblor con 10 sesiones distintas (fiel a page_05.png) */}
+      <div className="mt-6 w-full sm:mt-8">
         <ArcFlowCarousel
           photos={ARC_GALLERY_PHOTOS}
           active={active}

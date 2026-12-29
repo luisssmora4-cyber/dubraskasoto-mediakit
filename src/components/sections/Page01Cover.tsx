@@ -10,12 +10,11 @@ interface Page01CoverProps {
 }
 
 /**
- * Página 1 — Portada (fiel a page_01.png de MEDIA KIT DU.pdf):
- * - Degradado blanco humo (#F5F6F8) -> azul cielo luminoso (#B2DDFF).
- * - Tipografía gigante MEDIA / KIT 27 detrás de Dubraska con efecto globo al pasar el cursor (PC)
- *   o presionar cada letra (teléfono).
- * - Fotografía 4K recortada sin marco ni texto encima, con aparición suave editorial.
- * - Créditos minimalistas en esquinas inferiores.
+ * Página 1 — Portada (100% fiel a page_01.png de MEDIA KIT DU.pdf):
+ * - Tipografía SF Pro Regular gigante del fondo exacta al PDF (MEDIA arriba en #CBE5FF y
+ *   KIT 27 abajo en #ECEFF3 llenando de arriba a abajo detrás de Dubraska).
+ * - Cada letra se agranda sutilmente al pasar el cursor (PC) o tocarla (teléfono).
+ * - Fotografía 4K recortada con aparición suave editorial; créditos limpios en esquinas inferiores.
  */
 export function Page01Cover({ lang, onOpenPhoto }: Page01CoverProps) {
   return (
@@ -27,30 +26,33 @@ export function Page01Cover({ lang, onOpenPhoto }: Page01CoverProps) {
         background: "linear-gradient(180deg, #F5F6F8 0%, #E9F3FE 48%, #CBE6FF 76%, #B2DDFF 100%)",
       }}
     >
-      {/* Letras gigantes interactivas de fondo: MEDIA (arriba) y KIT 27 (abajo) */}
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-start px-3 pt-[104px] sm:justify-center sm:px-6 sm:pt-8 md:px-10">
+      {/* Letras gigantes SF Pro Regular exactas al PDF: llenan toda la altura detrás de Dubraska */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-start px-1 pt-[88px] sm:justify-between sm:px-2 sm:py-0">
         <InteractiveBackdropWord
           letters={["M", "E", "D", "I", "A"]}
           color="#C9E4FE"
-          className="leading-[0.82] tracking-[-0.045em]"
-          letterClassName="text-[24vw] sm:text-[20vw] lg:text-[18.5vw] font-normal"
+          align="between"
+          className="leading-[0.8] tracking-[-0.06em]"
+          letterClassName="text-[28vw] sm:text-[min(33vw,52svh)] font-normal"
         />
 
-        <div className="mt-1 flex w-full items-center justify-between sm:mt-2">
-          <div className="w-[46%] sm:w-[44%]">
+        <div className="-mt-1 flex w-full items-center justify-between sm:mt-0">
+          <div className="w-[50%]">
             <InteractiveBackdropWord
               letters={["K", "I", "T"]}
               color="#ECEFF3"
-              className="leading-[0.82] tracking-[-0.045em]"
-              letterClassName="text-[24vw] sm:text-[20vw] lg:text-[18.5vw] font-normal"
+              align="start"
+              className="leading-[0.8] tracking-[-0.06em]"
+              letterClassName="text-[28vw] sm:text-[min(33vw,52svh)] font-normal"
             />
           </div>
-          <div className="w-[38%]">
+          <div className="w-[46%]">
             <InteractiveBackdropWord
               letters={["2", "7"]}
               color="#ECEFF3"
-              className="leading-[0.82] tracking-[-0.045em]"
-              letterClassName="text-[24vw] sm:text-[20vw] lg:text-[18.5vw] font-normal"
+              align="end"
+              className="leading-[0.8] tracking-[-0.06em]"
+              letterClassName="text-[28vw] sm:text-[min(33vw,52svh)] font-normal"
             />
           </div>
         </div>
@@ -58,10 +60,10 @@ export function Page01Cover({ lang, onOpenPhoto }: Page01CoverProps) {
 
       {/* Fotografía central de Dubraska con aparición editorial suave */}
       <motion.div
-        initial={{ opacity: 0, y: 36, scale: 0.96, filter: "blur(10px)" }}
+        initial={{ opacity: 0, y: 34, scale: 0.96, filter: "blur(10px)" }}
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none relative z-20 mx-auto mt-auto flex w-full max-w-[1160px] items-end justify-center pt-28 sm:pt-14"
+        className="pointer-events-none relative z-20 mx-auto mt-auto flex w-full max-w-[1180px] items-end justify-center pt-28 sm:pt-8"
       >
         <button
           type="button"
@@ -73,20 +75,20 @@ export function Page01Cover({ lang, onOpenPhoto }: Page01CoverProps) {
             src={asset("assets/hero/cover_cutout.webp")}
             alt="Dubraska Soto — Media Kit 2027"
             draggable={false}
-            className="block h-[66svh] max-h-[900px] w-auto object-contain object-bottom transition-transform duration-700 hover:scale-[1.018] sm:h-[86svh] md:h-[92svh]"
+            className="block h-[66svh] max-h-[940px] w-auto object-contain object-bottom transition-transform duration-700 hover:scale-[1.018] sm:h-[90svh] md:h-[96svh]"
           />
         </button>
       </motion.div>
 
-      {/* Sutil velo inferior solo en móvil para lectura impecable sobre el top oscuro */}
+      {/* Velo inferior sutil en móvil para lectura limpia */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-25 h-24 bg-gradient-to-t from-[#B2DDFF]/92 via-[#B2DDFF]/45 to-transparent sm:hidden"
       />
 
-      {/* Créditos editoriales inferiores (fieles a page_01.png) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-3 px-4 pb-5 sm:px-8 sm:pb-7">
-        <div className="max-w-[52%] text-left text-[9.5px] font-semibold uppercase leading-[1.35] tracking-[0.03em] text-[#0A0D12] sm:text-[12.5px]">
+      {/* Créditos editoriales inferiores (Du ahora vive más arriba como en page_01.png) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-3 px-4 pb-5 sm:px-8 sm:pb-6">
+        <div className="max-w-[54%] text-left text-[9.5px] font-semibold uppercase leading-[1.35] tracking-[0.03em] text-[#0A0D12] sm:text-[12.5px]">
           <TypewriterText
             key={`cov-left-${lang}`}
             start
@@ -103,7 +105,7 @@ export function Page01Cover({ lang, onOpenPhoto }: Page01CoverProps) {
           />
         </div>
 
-        <div className="max-w-[46%] pr-[74px] text-right text-[9.5px] font-semibold uppercase leading-[1.35] tracking-[0.04em] text-[#0A0D12] sm:pr-24 sm:text-[12.5px]">
+        <div className="max-w-[44%] text-right text-[9.5px] font-semibold uppercase leading-[1.35] tracking-[0.04em] text-[#0A0D12] sm:text-[12.5px]">
           <TypewriterText
             key={`cov-right-${lang}`}
             start

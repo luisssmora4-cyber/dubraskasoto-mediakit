@@ -103,6 +103,14 @@ export const CAMPAIGN_CATEGORIES: CampaignCategory[] = [
   { id: "eventos", labelEs: "Eventos & TV", labelEn: "Events & TV" },
 ];
 
+export interface CampaignPhoto {
+  src: string;
+  /** Posición exacta para encuadrar siempre el rostro y presencia de Dubraska centrada */
+  pos: string;
+  /** Zoom ligero opcional para igualar exactamente el encuadre del PDF */
+  scale?: number;
+}
+
 export interface CampaignShoot {
   id: string;
   category: CampaignCategoryId;
@@ -110,8 +118,9 @@ export interface CampaignShoot {
   titleEs: string;
   prefixEn: string;
   titleEn: string;
-  photos: string[];
-  instagramUrl?: string; // Presente SOLO si la campaña está publicada en Instagram
+  photos: CampaignPhoto[];
+  /** URL directa de publicación en Instagram (solo se muestra el botón si existe enlace de publicación) */
+  instagramUrl?: string;
 }
 
 export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
@@ -123,12 +132,13 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "Campaign:",
     titleEn: "Seasonal",
     photos: [
-      "assets/campaigns/temporada_01.jpg",
-      "assets/campaigns/temporada_02.jpg",
-      "assets/campaigns/temporada_03.jpg",
-      "assets/campaigns/temporada_04.jpg",
-      "assets/campaigns/temporada_05.jpg",
-      "assets/campaigns/temporada_06.jpg",
+      // Encuadre exacto de page_04.png: gorro cerca del borde superior y busto protagonista centrado
+      { src: "assets/campaigns/temporada_01.jpg", pos: "50% 34%", scale: 1.18 },
+      { src: "assets/campaigns/temporada_02.jpg", pos: "50% 24%" },
+      { src: "assets/campaigns/temporada_03.jpg", pos: "50% 24%" },
+      { src: "assets/campaigns/temporada_04.jpg", pos: "50% 20%" },
+      { src: "assets/campaigns/temporada_05.jpg", pos: "50% 20%" },
+      { src: "assets/campaigns/temporada_06.jpg", pos: "50% 22%" },
     ],
     instagramUrl: CONTACT.instagramUrl,
   },
@@ -140,11 +150,10 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "UGC Content:",
     titleEn: "Eyewear & Styling",
     photos: [
-      "assets/campaigns/ugc_optica_01.jpg",
-      "assets/campaigns/ugc_optica_02.jpg",
-      "assets/campaigns/ugc_optica_03.jpg",
+      { src: "assets/campaigns/ugc_optica_01.jpg", pos: "50% 20%" },
+      { src: "assets/campaigns/ugc_optica_02.jpg", pos: "50% 22%" },
+      { src: "assets/campaigns/ugc_optica_03.jpg", pos: "50% 20%" },
     ],
-    // Sin botón de Instagram (producción directa para marca)
   },
   {
     id: "alta-moda",
@@ -154,9 +163,9 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "Editorial:",
     titleEn: "High Fashion",
     photos: [
-      "assets/campaigns/alta_moda_01.jpg",
-      "assets/campaigns/alta_moda_02.jpg",
-      "assets/campaigns/alta_moda_03.jpg",
+      { src: "assets/campaigns/alta_moda_01.jpg", pos: "50% 18%" },
+      { src: "assets/campaigns/alta_moda_02.jpg", pos: "50% 18%" },
+      { src: "assets/campaigns/alta_moda_03.jpg", pos: "50% 18%" },
     ],
     instagramUrl: CONTACT.instagramUrl,
   },
@@ -168,11 +177,11 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "Beauty:",
     titleEn: "Fragrance & Luxury",
     photos: [
-      "assets/campaigns/fragancias_01.jpg",
-      "assets/campaigns/fragancias_02.jpg",
-      "assets/campaigns/fragancias_03.jpg",
-      "assets/campaigns/fragancias_04.jpg",
-      "assets/campaigns/fragancias_05.jpg",
+      { src: "assets/campaigns/fragancias_01.jpg", pos: "50% 22%" },
+      { src: "assets/campaigns/fragancias_02.jpg", pos: "50% 22%" },
+      { src: "assets/campaigns/fragancias_03.jpg", pos: "50% 24%" },
+      { src: "assets/campaigns/fragancias_04.jpg", pos: "50% 22%" },
+      { src: "assets/campaigns/fragancias_05.jpg", pos: "50% 20%" },
     ],
     instagramUrl: CONTACT.instagramUrl,
   },
@@ -184,10 +193,11 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "Reels & Ads:",
     titleEn: "Accessories & Lifestyle",
     photos: [
-      "assets/campaigns/accesorios_01.jpg",
-      "assets/campaigns/accesorios_02.jpg",
-      "assets/campaigns/accesorios_03.jpg",
-      "assets/campaigns/accesorios_04.jpg",
+      // Centrada exactamente sobre Dubraska + bolso amarillo (sin pared rosada vacía arriba)
+      { src: "assets/campaigns/accesorios_01.jpg", pos: "50% 72%", scale: 1.12 },
+      { src: "assets/campaigns/accesorios_02.jpg", pos: "50% 28%" },
+      { src: "assets/campaigns/accesorios_03.jpg", pos: "50% 22%" },
+      { src: "assets/campaigns/accesorios_04.jpg", pos: "50% 22%" },
     ],
   },
   {
@@ -198,33 +208,28 @@ export const CAMPAIGN_SHOOTS: CampaignShoot[] = [
     prefixEn: "Coverage:",
     titleEn: "Events & TV",
     photos: [
-      "assets/campaigns/eventos_01.jpg",
-      "assets/campaigns/eventos_02.jpg",
+      { src: "assets/campaigns/eventos_01.jpg", pos: "50% 20%" },
+      { src: "assets/campaigns/eventos_02.jpg", pos: "50% 18%" },
     ],
-    instagramUrl: CONTACT.instagramUrl,
   },
 ];
 
-// 15 fotografías 100% inéditas para Página 5 (ArcFlowCarousel)
+// 10 fotografías 100% únicas de 10 sesiones COMPLETAMENTE DISTINTAS para Página 5 (ArcFlowCarousel)
+// Orden inicial fiel a page_05.png: Mulco centro (0), lentes rosados derecha (1), glam rojo izquierda (9)
 export const ARC_GALLERY_PHOTOS: string[] = [
-  "assets/arc/arc_01.jpg",
-  "assets/arc/arc_02.jpg",
-  "assets/arc/arc_03.jpg",
-  "assets/arc/arc_04.jpg",
-  "assets/arc/arc_05.jpg",
-  "assets/arc/arc_06.jpg",
-  "assets/arc/arc_07.jpg",
-  "assets/arc/arc_08.jpg",
-  "assets/arc/arc_09.jpg",
-  "assets/arc/arc_10.jpg",
-  "assets/arc/arc_11.jpg",
-  "assets/arc/arc_12.jpg",
-  "assets/arc/arc_13.jpg",
-  "assets/arc/arc_14.jpg",
-  "assets/arc/arc_15.jpg",
+  "assets/arc/arc_01.jpg", // 0: Centro (Mulco pinstripe)
+  "assets/arc/arc_03.jpg", // 1: Derecha 1 (lentes rosados)
+  "assets/arc/arc_08.jpg", // 2: Skincare golden hour
+  "assets/arc/arc_06.jpg", // 3: Editorial agua flor
+  "assets/arc/arc_15.jpg", // 4: Couture azul metálico
+  "assets/arc/arc_13.jpg", // 5: Streetwear gafas
+  "assets/arc/arc_11.jpg", // 6: Reloj blanco editorial
+  "assets/arc/arc_14.jpg", // 7: Golden hour denim
+  "assets/arc/arc_09_paisley.jpg", // 8: Estudio romper negro estampado (inédita)
+  "assets/arc/arc_02.jpg", // 9: Izquierda 1 (glam rojo dedo en labios, fiel a page_05.png)
 ];
 
-// 34 logotipos oficiales reales auditados + color dominante real para el halo blur de Página 6
+// 34 logotipos oficiales reales + color dominante real limpio (sin manchas grises) para el halo blur de Página 6
 export interface BrandLogo {
   slug: string;
   name: string;
@@ -233,43 +238,43 @@ export interface BrandLogo {
 }
 
 export const BRAND_LOGOS: BrandLogo[] = [
-  { slug: "avanti", name: "Avanti", file: "avanti.svg", glowColor: "#1e293b" },
-  { slug: "ocean-drive", name: "Ocean Drive", file: "ocean-drive.png", glowColor: "#0284c7" },
-  { slug: "ar28-toyota", name: "AR28 Toyota", file: "ar28-toyota.svg", glowColor: "#eb0a1e" },
-  { slug: "mulco-vzla", name: "Mulco", file: "mulco-vzla.png", glowColor: "#f88818" },
-  { slug: "optica-caroni", name: "Óptica Caroní", file: "optica-caroni.png", glowColor: "#188878" },
-  { slug: "novex", name: "Novex", file: "novex.png", glowColor: "#e8c868" },
-  { slug: "monastery", name: "Monastery", file: "monastery.png", glowColor: "#111827" },
+  { slug: "avanti", name: "Avanti", file: "avanti.svg", glowColor: "#60a5fa" },
+  { slug: "ocean-drive", name: "Ocean Drive", file: "ocean-drive.png", glowColor: "#0ea5e9" },
+  { slug: "ar28-toyota", name: "AR28 Toyota", file: "ar28-toyota.svg", glowColor: "#ef4444" },
+  { slug: "mulco-vzla", name: "Mulco", file: "mulco-vzla.png", glowColor: "#f59e0b" },
+  { slug: "optica-caroni", name: "Óptica Caroní", file: "optica-caroni.png", glowColor: "#14b8a6" },
+  { slug: "novex", name: "Novex", file: "novex.png", glowColor: "#eab308" },
+  { slug: "monastery", name: "Monastery", file: "monastery.png", glowColor: "#64748b" },
   { slug: "honor", name: "Honor", file: "honor.svg", glowColor: "#38bdf8" },
-  { slug: "perfumes-factory", name: "Perfumes Factory", file: "perfumes-factory.png", glowColor: "#084868" },
-  { slug: "mundo-total", name: "Mundo Total", file: "mundo-total.svg", glowColor: "#01abce" },
-  { slug: "rctv", name: "RCTV", file: "rctv.png", glowColor: "#283898" },
-  { slug: "blossom", name: "Blossom", file: "blossom.svg", glowColor: "#e2aa91" },
-  { slug: "frigilux", name: "Frigilux", file: "frigilux.png", glowColor: "#28a848" },
-  { slug: "space-tour", name: "Space Tours", file: "space-tour.png", glowColor: "#881878" },
-  { slug: "ovejita", name: "Ovejita", file: "ovejita.png", glowColor: "#383898" },
-  { slug: "kingo", name: "Kingo", file: "kingo.png", glowColor: "#d80818" },
-  { slug: "salome", name: "Salomé", file: "salome.png", glowColor: "#64748b" },
-  { slug: "belvita", name: "Belvita", file: "belvita.png", glowColor: "#088838" },
-  { slug: "jac-autos", name: "JAC Autos", file: "jac-autos.png", glowColor: "#334155" },
-  { slug: "muba-cosmeticos", name: "Muba Cosméticos", file: "muba-cosmeticos.png", glowColor: "#1e293b" },
-  { slug: "printer-group-ve", name: "Printer Group", file: "printer-group-ve.png", glowColor: "#e83828" },
+  { slug: "perfumes-factory", name: "Perfumes Factory", file: "perfumes-factory.png", glowColor: "#2563eb" },
+  { slug: "mundo-total", name: "Mundo Total", file: "mundo-total.svg", glowColor: "#06b6d4" },
+  { slug: "rctv", name: "RCTV", file: "rctv.png", glowColor: "#3b82f6" },
+  { slug: "blossom", name: "Blossom", file: "blossom.svg", glowColor: "#f4a28c" },
+  { slug: "frigilux", name: "Frigilux", file: "frigilux.png", glowColor: "#22c55e" },
+  { slug: "space-tour", name: "Space Tours", file: "space-tour.png", glowColor: "#a855f7" },
+  { slug: "ovejita", name: "Ovejita", file: "ovejita.png", glowColor: "#6366f1" },
+  { slug: "kingo", name: "Kingo", file: "kingo.png", glowColor: "#ef4444" },
+  { slug: "salome", name: "Salomé", file: "salome.png", glowColor: "#94a3b8" },
+  { slug: "belvita", name: "Belvita", file: "belvita.png", glowColor: "#16a34a" },
+  { slug: "jac-autos", name: "JAC Autos", file: "jac-autos.png", glowColor: "#60a5fa" },
+  { slug: "muba-cosmeticos", name: "Muba Cosméticos", file: "muba-cosmeticos.png", glowColor: "#7dd3fc" },
+  { slug: "printer-group-ve", name: "Printer Group", file: "printer-group-ve.png", glowColor: "#f97316" },
   { slug: "twins", name: "Twins", file: "twins.png", glowColor: "#f472b6" },
-  { slug: "by-angelica-rivera", name: "Angélica Rivera", file: "by-angelica-rivera.png", glowColor: "#e8a838" },
-  { slug: "jenaf-studios", name: "Jenaf Studio", file: "jenaf-studios.png", glowColor: "#b89878" },
-  { slug: "balu", name: "Balú", file: "balu.png", glowColor: "#0f172a" },
-  { slug: "jadu", name: "JADU", file: "jadu.png", glowColor: "#1f2937" },
-  { slug: "ferrara", name: "Ferrara", file: "ferrara.png", glowColor: "#334155" },
-  { slug: "gina", name: "GINA", file: "gina.png", glowColor: "#1e293b" },
-  { slug: "naida-hogar", name: "Naida Hogar", file: "naida-hogar.png", glowColor: "#475569" },
-  { slug: "most-wanted", name: "Most Wanted", file: "most-wanted.png", glowColor: "#111827" },
-  { slug: "consagro", name: "Consagro", file: "consagro.png", glowColor: "#0f172a" },
+  { slug: "by-angelica-rivera", name: "Angélica Rivera", file: "by-angelica-rivera.png", glowColor: "#f59e0b" },
+  { slug: "jenaf-studios", name: "Jenaf Studio", file: "jenaf-studios.png", glowColor: "#d6b58d" },
+  { slug: "balu", name: "Balú", file: "balu.png", glowColor: "#38bdf8" },
+  { slug: "jadu", name: "JADU", file: "jadu.png", glowColor: "#93c5fd" },
+  { slug: "ferrara", name: "Ferrara", file: "ferrara.png", glowColor: "#7dd3fc" },
+  { slug: "gina", name: "GINA", file: "gina.png", glowColor: "#60a5fa" },
+  { slug: "naida-hogar", name: "Naida Hogar", file: "naida-hogar.png", glowColor: "#38bdf8" },
+  { slug: "most-wanted", name: "Most Wanted", file: "most-wanted.png", glowColor: "#94a3b8" },
+  { slug: "consagro", name: "Consagro", file: "consagro.png", glowColor: "#38bdf8" },
   { slug: "keiko", name: "Keiko", file: "keiko.png", glowColor: "#38bdf8" },
   { slug: "spa-manos", name: "Spa Manos", file: "spa-manos.png", glowColor: "#0ea5e9" },
-  { slug: "alejandria-sunglass", name: "Alejandría Sunglass", file: "alejandria-sunglass.png", glowColor: "#887838" },
+  { slug: "alejandria-sunglass", name: "Alejandría Sunglass", file: "alejandria-sunglass.png", glowColor: "#ca8a04" },
 ];
 
-// Medidas 100% reales de Dubraska Soto (corrigiendo placeholders del borrador PDF según Regla #4)
+// Medidas 100% reales de Dubraska Soto
 export interface MeasurementItem {
   id: string;
   labelEs: string;
@@ -291,260 +296,187 @@ export const MEASUREMENTS_RIGHT: MeasurementItem[] = [
   { id: "zapatos", labelEs: "Zapatos:", labelEn: "Shoes:", valueEs: "37", valueEn: "37" },
 ];
 
-export interface PricingItem {
-  id: string;
-  featured?: boolean;
-  priceNum?: number;
-  secondaryPriceNum?: number;
-  priceSuffix?: string;
-  es: {
-    badge: string;
-    title: string;
-    priceNote: string;
-    details: string[];
-    ctaLabel: string;
-    whatsappMessage: string;
-  };
-  en: {
-    badge: string;
-    title: string;
-    priceNote: string;
-    details: string[];
-    ctaLabel: string;
-    whatsappMessage: string;
-  };
+// 5 Cápsulas agrupadas de tarifas reales (cero exceso de tarjetas, 100% información real)
+export interface PricingLine {
+  labelEs: string;
+  labelEn: string;
+  priceEs: string;
+  priceEn: string;
+  noteEs?: string;
+  noteEn?: string;
 }
 
-export const PRICING_ITEMS: PricingItem[] = [
+export interface PricingCapsule {
+  id: string;
+  featured?: boolean;
+  badgeEs: string;
+  badgeEn: string;
+  titleEs: string;
+  titleEn: string;
+  lines: PricingLine[];
+  ctaEs: string;
+  ctaEn: string;
+  whatsappEs: string;
+  whatsappEn: string;
+}
+
+export const PRICING_CAPSULES: PricingCapsule[] = [
   {
-    id: "pauta-medio-dia",
-    priceNum: 300,
-    priceSuffix: "$",
-    es: {
-      badge: "Producción",
-      title: "Pauta campaña medio día",
-      priceNote: "300$ (bss€)",
-      details: ["Jornada de medio día en estudio o locación", "Dirección de pose y lectura de prendas"],
-      ctaLabel: "Reservar medio día",
-      whatsappMessage:
-        "Hola Dubraska, vi tus tarifas privadas y deseo reservar una Pauta de campaña medio día (300$ bss€). ¿Qué fechas tienes disponibles?",
-    },
-    en: {
-      badge: "Production",
-      title: "Half-day campaign shoot",
-      priceNote: "$300 (bss€)",
-      details: ["Half-day session on studio or location", "Posing mastery & fashion styling awareness"],
-      ctaLabel: "Book half day",
-      whatsappMessage:
-        "Hi Dubraska, I reviewed your private rate card and would like to book a Half-day campaign shoot ($300 bss€). What dates are open?",
-    },
-  },
-  {
-    id: "pauta-dia-completo",
+    id: "pautas-campana",
     featured: true,
-    priceNum: 550,
-    priceSuffix: "$",
-    es: {
-      badge: "Más elegido",
-      title: "Pauta campaña día completo",
-      priceNote: "550$ (bss€)",
-      details: ["Jornada completa para lookbooks y campañas", "Múltiples cambios de outfit y presencia editorial"],
-      ctaLabel: "Reservar día completo",
-      whatsappMessage:
-        "Hola Dubraska, me interesa contratar una Pauta de campaña día completo (550$ bss€) para nuestra próxima colección.",
-    },
-    en: {
-      badge: "Most popular",
-      title: "Full-day campaign shoot",
-      priceNote: "$550 (bss€)",
-      details: ["Full-day production for lookbooks & campaigns", "Multiple outfit changes & editorial direction"],
-      ctaLabel: "Book full day",
-      whatsappMessage:
-        "Hi Dubraska, I'd love to book a Full-day campaign shoot ($550 bss€) for our upcoming collection.",
-    },
+    badgeEs: "Más elegido",
+    badgeEn: "Most popular",
+    titleEs: "Pautas de Campaña",
+    titleEn: "Campaign Shoots",
+    lines: [
+      {
+        labelEs: "Pauta campaña medio día",
+        labelEn: "Half-day campaign shoot",
+        priceEs: "300$",
+        priceEn: "$300",
+        noteEs: "(bss€)",
+        noteEn: "(bss€)",
+      },
+      {
+        labelEs: "Pauta campaña día completo",
+        labelEn: "Full-day campaign shoot",
+        priceEs: "550$",
+        priceEn: "$550",
+        noteEs: "(bss€)",
+        noteEn: "(bss€)",
+      },
+    ],
+    ctaEs: "Reservar pauta de campaña",
+    ctaEn: "Book campaign shoot",
+    whatsappEs:
+      "Hola Dubraska ✨ Vi tus tarifas de Pautas de Campaña (medio día 300$ / día completo 550$ bss€) y me gustaría consultar disponibilidad.",
+    whatsappEn:
+      "Hi Dubraska ✨ I reviewed your Campaign Shoot rates ($300 half-day / $550 full-day bss€) and would love to check availability.",
   },
   {
-    id: "grabacion-video",
-    priceNum: 120,
-    priceSuffix: "$",
-    es: {
-      badge: "Video",
-      title: "Grabación de video (1 video)",
-      priceNote: "120$ · A partir de tres (paquete) (bss€)",
-      details: ["Pieza audiovisual profesional lista para marca", "Disponible en paquete a partir de 3 videos"],
-      ctaLabel: "Cotizar paquete de videos",
-      whatsappMessage:
-        "Hola Dubraska, quiero cotizar el paquete de Grabación de video (120$ por video, a partir de 3 piezas) visto en tu tarifario privado.",
-    },
-    en: {
-      badge: "Video",
-      title: "Video production (1 video)",
-      priceNote: "$120 · Package starting at 3 videos (bss€)",
-      details: ["Polished commercial video ready for brand use", "Package pricing starting from 3 videos"],
-      ctaLabel: "Quote video package",
-      whatsappMessage:
-        "Hi Dubraska, I'd like to quote the Video production package ($120 per video, starting at 3 videos) from your rate card.",
-    },
-  },
-  {
-    id: "reel-compartido",
+    id: "video-reels",
     featured: true,
-    priceNum: 350,
-    priceSuffix: "$",
-    es: {
-      badge: "Colaboración",
-      title: "Reel compartido con marca",
-      priceNote: "350$ (bss€)",
-      details: ["Producción integral + publicación en colaboración", "Alcance orgánico compartido en @dubraskaso"],
-      ctaLabel: "Agendar Reel compartido",
-      whatsappMessage:
-        "Hola Dubraska, nos gustaría agendar un Reel compartido con nuestra marca (350$ bss€). ¿Podemos coordinar el guion?",
-    },
-    en: {
-      badge: "Collab",
-      title: "Brand collab Reel",
-      priceNote: "$350 (bss€)",
-      details: ["Full production + Instagram collab post", "Shared organic reach on @dubraskaso"],
-      ctaLabel: "Book collab Reel",
-      whatsappMessage:
-        "Hi Dubraska, we'd like to book a Brand collab Reel ($350 bss€). Can we coordinate the concept and dates?",
-    },
+    badgeEs: "Audiovisual",
+    badgeEn: "Video & Reels",
+    titleEs: "Videos & Reels",
+    titleEn: "Videos & Reels",
+    lines: [
+      {
+        labelEs: "Grabación de video (1 video)",
+        labelEn: "Video production (1 video)",
+        priceEs: "120$",
+        priceEn: "$120",
+        noteEs: "A partir de tres (paquete) · (bss€)",
+        noteEn: "Package from 3 videos · (bss€)",
+      },
+      {
+        labelEs: "Reel compartido con marca",
+        labelEn: "Brand collab Reel",
+        priceEs: "350$",
+        priceEn: "$350",
+        noteEs: "(bss€)",
+        noteEn: "(bss€)",
+      },
+    ],
+    ctaEs: "Cotizar videos o Reels",
+    ctaEn: "Quote videos or Reels",
+    whatsappEs:
+      "Hola Dubraska ✨ Me interesa cotizar Grabación de video (120$ c/u en paquete desde 3) o Reel compartido con marca (350$ bss€).",
+    whatsappEn:
+      "Hi Dubraska ✨ I'd like to quote Video production ($120 each, 3+ package) or a Brand collab Reel ($350 bss€).",
   },
   {
-    id: "carrusel-fotos",
-    priceNum: 250,
-    secondaryPriceNum: 300,
-    priceSuffix: "$",
-    es: {
-      badge: "Fotografía",
-      title: "1 carrusel de fotos",
-      priceNote: "250$ (bss€) · Si se comparte con marca 300$",
-      details: ["Carrusel fotográfico curado con estética editorial", "Opción de colaboración directa en perfil por 300$"],
-      ctaLabel: "Solicitar carrusel",
-      whatsappMessage:
-        "Hola Dubraska, me interesa contratar 1 carrusel de fotos (250$ / 300$ compartido con marca). ¿Me cuentas disponibilidad?",
-    },
-    en: {
-      badge: "Photography",
-      title: "1 photo carousel",
-      priceNote: "$250 (bss€) · $300 shared with brand",
-      details: ["Editorial curated photo carousel", "Optional brand collaboration post for $300"],
-      ctaLabel: "Book photo carousel",
-      whatsappMessage:
-        "Hi Dubraska, I'd like to book 1 photo carousel ($250 / $300 shared with brand). What is your availability?",
-    },
+    id: "fotos-historias",
+    badgeEs: "Redes",
+    badgeEn: "Social",
+    titleEs: "Carruseles & Historias",
+    titleEn: "Carousels & Stories",
+    lines: [
+      {
+        labelEs: "1 carrusel de fotos",
+        labelEn: "1 photo carousel",
+        priceEs: "250$ / 300$",
+        priceEn: "$250 / $300",
+        noteEs: "250$ (bss€) · Si se comparte con marca 300$",
+        noteEn: "$250 (bss€) · $300 shared with brand",
+      },
+      {
+        labelEs: "Solo historias (3)",
+        labelEn: "Stories only (3)",
+        priceEs: "150$",
+        priceEn: "$150",
+        noteEs: "(bss€)",
+        noteEn: "(bss€)",
+      },
+    ],
+    ctaEs: "Agendar fotos o historias",
+    ctaEn: "Book photos or stories",
+    whatsappEs:
+      "Hola Dubraska ✨ Quisiera agendar 1 carrusel de fotos (250$ / 300$ compartido) o el bloque de 3 historias (150$ bss€).",
+    whatsappEn:
+      "Hi Dubraska ✨ I'd like to book 1 photo carousel ($250 / $300 shared) or the 3-stories set ($150 bss€).",
   },
   {
-    id: "solo-historias",
-    priceNum: 150,
-    priceSuffix: "$",
-    es: {
-      badge: "Stories",
-      title: "Solo historias (3)",
-      priceNote: "150$ (bss€)",
-      details: ["Secuencia orgánica de 3 historias con mención", "Enlace directo o etiqueta a tu marca"],
-      ctaLabel: "Reservar 3 historias",
-      whatsappMessage:
-        "Hola Dubraska, quisiera reservar el bloque de Solo historias (3 historias · 150$ bss€) para dar visibilidad a mi marca.",
-    },
-    en: {
-      badge: "Stories",
-      title: "Stories only (3)",
-      priceNote: "$150 (bss€)",
-      details: ["Authentic 3-story sequence with brand mention", "Direct link or tag to your brand"],
-      ctaLabel: "Book 3 stories",
-      whatsappMessage:
-        "Hi Dubraska, I'd like to reserve the Stories only set (3 stories · $150 bss€) for my brand.",
-    },
+    id: "comerciales-eventos",
+    badgeEs: "Actuación & En vivo",
+    badgeEn: "Acting & Live",
+    titleEs: "Comerciales, Videoclips & Eventos",
+    titleEn: "Commercials, Music Videos & Events",
+    lines: [
+      {
+        labelEs: "Comerciales y videoclips",
+        labelEn: "Commercials & music videos",
+        priceEs: "350$ / 600$",
+        priceEn: "$350 / $600",
+        noteEs: "Media pauta 350$ · Pauta completa 600$ (bss€)",
+        noteEn: "Half call $350 · Full call $600 (bss€)",
+      },
+      {
+        labelEs: "Cubrir eventos (3 horas)",
+        labelEn: "Event coverage (3 hours)",
+        priceEs: "300$",
+        priceEn: "$300",
+        noteEs: "(bss€)",
+        noteEn: "(bss€)",
+      },
+    ],
+    ctaEs: "Cotizar comercial o evento",
+    ctaEn: "Book commercial or event",
+    whatsappEs:
+      "Hola Dubraska ✨ Te escribo para cotizar Comerciales/Videoclips (350$ media / 600$ completa) o Cobertura de evento 3 horas (300$ bss€).",
+    whatsappEn:
+      "Hi Dubraska ✨ I'd like to inquire about Commercials/Music videos ($350/$600) or 3-hour Event coverage ($300 bss€).",
   },
   {
-    id: "imagen-exclusividad",
-    es: {
-      badge: "Contrato",
-      title: "Imagen de marca con exclusividad",
-      priceNote: "Contrato (negociable)",
-      details: ["Representación oficial y coherencia visual continua", "Alcance, duración y entregables a medida"],
-      ctaLabel: "Conversar exclusividad",
-      whatsappMessage:
-        "Hola Dubraska, estamos interesados en una propuesta de Imagen de marca con exclusividad por contrato. ¿Cuándo podemos conversar?",
-    },
-    en: {
-      badge: "Contract",
-      title: "Exclusive brand ambassador",
-      priceNote: "Contract (negotiable)",
-      details: ["Official representation & cohesive brand storytelling", "Custom duration, usage rights & deliverables"],
-      ctaLabel: "Discuss exclusivity",
-      whatsappMessage:
-        "Hi Dubraska, we'd love to discuss an Exclusive brand ambassador contract with you.",
-    },
-  },
-  {
-    id: "comerciales-videoclips",
-    priceNum: 350,
-    secondaryPriceNum: 600,
-    priceSuffix: "$",
-    es: {
-      badge: "Actuación & Cine",
-      title: "Comerciales y videoclips",
-      priceNote: "Media pauta 350$ · Pauta completa 600$ (bss€)",
-      details: ["Interpretación escénica y expresión natural en cámara", "Ideal para spots publicitarios y videoclips"],
-      ctaLabel: "Cotizar comercial / videoclip",
-      whatsappMessage:
-        "Hola Dubraska, te escribo para cotizar tu participación en Comerciales / Videoclips (350$ media pauta / 600$ pauta completa).",
-    },
-    en: {
-      badge: "Acting & Film",
-      title: "Commercials & music videos",
-      priceNote: "Half call $350 · Full call $600 (bss€)",
-      details: ["Expressive on-camera acting & set presence", "Ideal for commercial spots and music videos"],
-      ctaLabel: "Book commercial / video",
-      whatsappMessage:
-        "Hi Dubraska, I'd like to inquire about Commercials & music videos ($350 half call / $600 full call).",
-    },
-  },
-  {
-    id: "cubrir-eventos",
-    priceNum: 300,
-    priceSuffix: "$",
-    es: {
-      badge: "En vivo",
-      title: "Cubrir eventos (3 horas)",
-      priceNote: "300$ (bss€)",
-      details: ["Cobertura ágil de lanzamientos y alfombra roja", "Entrevistas, cápsulas y stories en tiempo real"],
-      ctaLabel: "Agendar cobertura de evento",
-      whatsappMessage:
-        "Hola Dubraska, queremos contratarte para Cubrir un evento (3 horas · 300$ bss€). Te comparto fecha y detalles.",
-    },
-    en: {
-      badge: "Live",
-      title: "Event coverage (3 hours)",
-      priceNote: "$300 (bss€)",
-      details: ["Red-carpet, launch & corporate live coverage", "Interviews, recaps & real-time stories"],
-      ctaLabel: "Book event coverage",
-      whatsappMessage:
-        "Hi Dubraska, we'd love to book you for Event coverage (3 hours · $300 bss€). Here are the event details.",
-    },
-  },
-  {
-    id: "propuesta-especial",
-    es: {
-      badge: "A medida",
-      title: "Cliente con propuesta especial",
-      priceNote: "SE CONVERSA",
-      details: ["Paquetes personalizados según objetivos de campaña", "Alianzas creativas, lanzamientos o producciones especiales"],
-      ctaLabel: "Enviar propuesta especial",
-      whatsappMessage:
-        "Hola Dubraska, tengo una propuesta especial personalizada para tu marca/perfil y me encantaría conversarla contigo.",
-    },
-    en: {
-      badge: "Custom",
-      title: "Special custom proposal",
-      priceNote: "LET'S TALK",
-      details: ["Tailored packages built around campaign goals", "Creative alliances, launches & special productions"],
-      ctaLabel: "Send custom proposal",
-      whatsappMessage:
-        "Hi Dubraska, I have a special custom campaign proposal and would love to discuss it with you.",
-    },
+    id: "exclusividad-especial",
+    badgeEs: "A medida",
+    badgeEn: "Custom",
+    titleEs: "Exclusividad & Propuestas Especiales",
+    titleEn: "Exclusivity & Custom Proposals",
+    lines: [
+      {
+        labelEs: "Imagen de marca con exclusividad",
+        labelEn: "Exclusive brand ambassador",
+        priceEs: "Contrato",
+        priceEn: "Contract",
+        noteEs: "Negociable según alcance y duración",
+        noteEn: "Negotiable by scope and duration",
+      },
+      {
+        labelEs: "Cliente con propuesta especial",
+        labelEn: "Special custom proposal",
+        priceEs: "SE CONVERSA",
+        priceEn: "LET'S TALK",
+        noteEs: "Paquetes diseñados a medida para tu marca",
+        noteEn: "Tailored packages built for your brand",
+      },
+    ],
+    ctaEs: "Conversar propuesta especial",
+    ctaEn: "Discuss custom proposal",
+    whatsappEs:
+      "Hola Dubraska ✨ Tenemos una propuesta especial / contrato de imagen de marca con exclusividad y nos encantaría conversarlo contigo.",
+    whatsappEn:
+      "Hi Dubraska ✨ We have a special custom proposal / exclusive brand ambassador inquiry we'd love to discuss.",
   },
 ];
 
@@ -597,7 +529,8 @@ export const CONTACT_CARDS: ContactValueCard[] = [
   },
 ];
 
+// 15 Polas puras (quitamos 2 de las 17 para grilla perfecta 5×3 en PC y 3×5 en móvil sin espacios en blanco)
 export const POLAS_PHOTOS: string[] = Array.from(
-  { length: 17 },
+  { length: 15 },
   (_, i) => `assets/polas/pola_${String(i + 1).padStart(2, "0")}.jpg`,
 );

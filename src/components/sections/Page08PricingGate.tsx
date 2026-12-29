@@ -182,9 +182,42 @@ export function Page08PricingGate({ lang, onUnlockPricing, onOpenPhoto }: Page08
       ref={ref}
       id="precios"
       aria-label={lang === "es" ? "Mis precios" : "My rates"}
-      className="relative w-full overflow-hidden bg-white"
+      className="relative flex min-h-[min(94svh,860px)] w-full items-center overflow-hidden bg-white"
     >
-      <div className="mx-auto grid min-h-[min(92svh,860px)] max-w-[1520px] grid-cols-1 items-center lg:grid-cols-12">
+      {/* FOTOGRAFÍA DE FONDO DERECHA FULL-BLEED (100% fiel a page_08.png: toca borde superior e inferior sin cuadro cortado) */}
+      <motion.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={seen ? { opacity: 1, x: 0 } : {}}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none hidden lg:block lg:absolute lg:inset-y-0 lg:right-0 lg:z-10 lg:w-[66%] xl:w-[62%]"
+      >
+        <button
+          type="button"
+          onClick={() => onOpenPhoto("assets/hero/precios_gate.jpg", "Dubraska Soto")}
+          aria-label="Ver fotografía completa"
+          className="pointer-events-auto relative block h-full w-full cursor-pointer overflow-hidden border-0 bg-transparent p-0 focus:outline-none"
+        >
+          <img
+            src={asset("assets/hero/precios_gate.jpg")}
+            alt="Dubraska Soto — Tarifario Privado"
+            loading="lazy"
+            draggable={false}
+            className="block h-full w-full object-cover"
+            style={{
+              objectPosition: "50% 34%",
+              transform: "scale(1.1) translateY(1%)",
+              transformOrigin: "55% 32%",
+            }}
+          />
+          {/* Fusión blanca ultra suave en el borde izquierdo para que jamás exista una línea vertical de corte */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-[12%] bg-gradient-to-r from-white via-white/65 to-transparent"
+          />
+        </button>
+      </motion.div>
+
+      <div className="relative z-20 mx-auto grid w-full max-w-[1520px] grid-cols-1 items-center lg:grid-cols-12">
         {/* LADO IZQUIERDO: Título + texto privacidad + Caja OTP + Barra deslizable a WhatsApp */}
         <div className="relative z-20 flex flex-col justify-center px-6 py-14 sm:px-10 lg:col-span-6 lg:py-16 lg:pl-16 lg:pr-8">
           <AnimatedWeightText
@@ -217,7 +250,7 @@ export function Page08PricingGate({ lang, onUnlockPricing, onOpenPhoto }: Page08
           </p>
 
           {/* Tarjeta gris suave Apple (fiel a page_08.png) */}
-          <div className="mt-8 w-full max-w-[500px] rounded-[26px] border border-black/[0.06] bg-[#C4C7CB]/82 p-6 shadow-[0_24px_56px_rgba(15,23,42,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.45)] backdrop-blur-xl sm:p-8">
+          <div className="mt-8 w-full max-w-[500px] rounded-[26px] border border-black/[0.06] bg-[#C4C7CB]/86 p-6 shadow-[0_24px_56px_rgba(15,23,42,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.45)] backdrop-blur-xl sm:p-8">
             {/* 4 cuadros blancos OTP seleccionables para escribir */}
             <div
               key={shakeKey}
@@ -382,13 +415,8 @@ export function Page08PricingGate({ lang, onUnlockPricing, onOpenPhoto }: Page08
           </div>
         </div>
 
-        {/* LADO DERECHO: Fotografía floral completa de Dubraska (rostro 100% íntegro, clic abre foto pura) */}
-        <motion.div
-          initial={{ opacity: 0, x: 24, scale: 1.02 }}
-          animate={seen ? { opacity: 1, x: 0, scale: 1 } : {}}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex items-end justify-end overflow-hidden bg-white lg:col-span-6 lg:h-full"
-        >
+        {/* Versión móvil/tablet (< lg): fotografía limpia full-width sin recortes ni cajas */}
+        <div className="block w-full lg:hidden">
           <button
             type="button"
             onClick={() => onOpenPhoto("assets/hero/precios_gate.jpg", "Dubraska Soto")}
@@ -400,10 +428,10 @@ export function Page08PricingGate({ lang, onUnlockPricing, onOpenPhoto }: Page08
               alt="Dubraska Soto — Tarifario Privado"
               loading="lazy"
               draggable={false}
-              className="ml-auto block max-h-[640px] w-full object-contain object-right-bottom lg:max-h-[860px]"
+              className="block h-auto w-full object-contain"
             />
           </button>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

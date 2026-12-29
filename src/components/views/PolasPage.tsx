@@ -65,25 +65,25 @@ export function PolasPage({ lang, onBack, onToggleLang }: PolasPageProps) {
           </p>
         </div>
 
-        {/* Collage Masonry puro: SIN marcos ni texto adicional sobre las fotos */}
-        <div className="mt-10 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
+        {/* Collage balanceado 5×3 en PC y 3×5 en móvil (15 Polas puras sin espacios en blanco ni marcos) */}
+        <div className="mt-10 grid grid-cols-3 gap-2.5 sm:gap-4 lg:grid-cols-5">
           {POLAS_PHOTOS.map((src, idx) => (
             <motion.button
               key={src}
               type="button"
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: Math.min(idx * 0.03, 0.45) }}
+              transition={{ duration: 0.42, delay: Math.min(idx * 0.028, 0.4) }}
               onClick={() => setLbIdx(idx)}
               aria-label={`Pola ${idx + 1}`}
-              className="group mb-3 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-[20px] border-0 bg-transparent p-0 focus:outline-none sm:mb-4"
+              className="group block aspect-[2/3] w-full cursor-pointer overflow-hidden rounded-[18px] border-0 bg-transparent p-0 focus:outline-none sm:rounded-[20px]"
             >
               <img
                 src={asset(src)}
                 alt={`Dubraska Soto Pola ${idx + 1}`}
-                loading={idx < 6 ? "eager" : "lazy"}
+                loading={idx < 5 ? "eager" : "lazy"}
                 draggable={false}
-                className="block h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="block h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </motion.button>
           ))}

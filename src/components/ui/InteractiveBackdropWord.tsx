@@ -5,6 +5,7 @@ interface InteractiveBackdropWordProps {
   className?: string;
   letterClassName?: string;
   color: string;
+  align?: "between" | "start" | "end";
 }
 
 /**
@@ -17,12 +18,15 @@ export function InteractiveBackdropWord({
   className = "",
   letterClassName = "",
   color,
+  align = "between",
 }: InteractiveBackdropWordProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const justifyClass =
+    align === "start" ? "justify-start" : align === "end" ? "justify-end" : "justify-between";
 
   return (
     <div
-      className={`flex w-full items-center justify-between select-none ${className}`}
+      className={`flex w-full items-center ${justifyClass} select-none ${className}`}
       onMouseLeave={() => setHoveredIdx(null)}
     >
       {letters.map((ch, idx) => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Check, Lock, MessageCircle, ShieldAlert, Sparkles } from "lucide-react";
-import { CONTACT, PRICING_ITEMS, type Lang } from "@/data/mediaKitData";
+import { ArrowLeft, ArrowUpRight, Lock, MessageCircle, ShieldAlert, Sparkles } from "lucide-react";
+import { CONTACT, PRICING_CAPSULES, type Lang } from "@/data/mediaKitData";
 import { PricingPlanTilt } from "@/components/ui/PricingPlanTilt";
 import { SheenPillButton } from "@/components/ui/SheenPillButton";
 import { asset } from "@/lib/utils";
@@ -16,9 +16,9 @@ interface PrivatePricingPageProps {
 /**
  * Página privada de Tarifas (`#/tarifas`):
  * - Desbloqueada únicamente con código `2027`.
- * - Fotografía editorial de Dubraska en el fondo con efecto blur para legibilidad impecable.
- * - Tarjetas 3D Tilt (vovalopuh13/pricing-plan-tilt) con acabado Apple Cristal / Glassmorphism.
- * - 10 tarifas reales del brief con botones SheenPillButton negros y mensaje único de WhatsApp por servicio.
+ * - Fotografía editorial de Dubraska en el fondo con efecto blur limpio (sin marcas de agua ni letras molestas).
+ * - 5 cápsulas agrupadas estilo Apple Cristal (PricingPlanTilt) con el 100% de las tarifas reales de Dubraska.
+ * - Cada cápsula incluye botón SheenPillButton negro con mensaje único de WhatsApp por categoría.
  * - Al volver regresa exactamente a Página 8 (Mis precios).
  */
 export function PrivatePricingPage({ lang, unlocked, onBack, onToggleLang }: PrivatePricingPageProps) {
@@ -87,7 +87,7 @@ export function PrivatePricingPage({ lang, unlocked, onBack, onToggleLang }: Pri
       onDragStart={(e) => e.preventDefault()}
       className="private-pricing-root no-capture relative min-h-[100svh] w-full overflow-x-clip bg-[#07131E] pb-24 pt-6 text-white sm:pt-8"
     >
-      {/* Fondo: foto editorial de Dubraska con efecto blur para lectura cristalina */}
+      {/* Fondo limpio: foto editorial de Dubraska con efecto blur para lectura cristalina */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <img
           src={asset("assets/hero/precios_bg.jpg")}
@@ -98,27 +98,12 @@ export function PrivatePricingPage({ lang, unlocked, onBack, onToggleLang }: Pri
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(6,18,30,0.58) 0%, rgba(10,24,38,0.44) 48%, rgba(5,14,24,0.72) 100%)",
+              "linear-gradient(180deg, rgba(6,18,30,0.56) 0%, rgba(10,24,38,0.42) 48%, rgba(5,14,24,0.72) 100%)",
           }}
         />
       </div>
 
-      {/* Marca de agua discreta */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-around overflow-hidden opacity-[0.05] select-none"
-      >
-        {[0, 1, 2, 3].map((row) => (
-          <div
-            key={row}
-            className="-rotate-12 whitespace-nowrap text-center text-[16px] font-black tracking-[0.38em] text-white"
-          >
-            CONFIDENCIAL · DUBRASKA SOTO 2027 · CONFIDENCIAL
-          </div>
-        ))}
-      </div>
-
-      <div className="relative z-20 mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-12">
+      <div className="relative z-20 mx-auto max-w-[1340px] px-4 sm:px-8 lg:px-12">
         {/* Barra superior */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SheenPillButton variant="dark" size="sm" onClick={onBack}>
@@ -158,83 +143,88 @@ export function PrivatePricingPage({ lang, unlocked, onBack, onToggleLang }: Pri
           </p>
         </div>
 
-        {/* Grid Apple Cristal con PricingPlanTilt */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {PRICING_ITEMS.map((item, idx) => {
-            const copy = item[lang];
+        {/* 5 Cápsulas Apple Cristal agrupadas (3 arriba + 2 abajo en PC para equilibrio perfecto) */}
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {PRICING_CAPSULES.map((capsule, idx) => {
+            const badge = lang === "es" ? capsule.badgeEs : capsule.badgeEn;
+            const title = lang === "es" ? capsule.titleEs : capsule.titleEn;
+            const cta = lang === "es" ? capsule.ctaEs : capsule.ctaEn;
+            const waMsg = lang === "es" ? capsule.whatsappEs : capsule.whatsappEn;
+            const colSpanClass =
+              idx < 3
+                ? "lg:col-span-2"
+                : idx === 3
+                  ? "lg:col-span-3"
+                  : "md:col-span-2 lg:col-span-3";
+
             return (
               <motion.div
-                key={item.id}
+                key={capsule.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: Math.min(idx * 0.045, 0.45) }}
-                className="h-full"
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                className={`h-full ${colSpanClass}`}
               >
-                <PricingPlanTilt featured={item.featured} className="h-full">
+                <PricingPlanTilt featured={capsule.featured} className="h-full">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
-                          item.featured
+                          capsule.featured
                             ? "bg-white text-[#0A0D12]"
                             : "border border-white/30 bg-white/12 text-white"
                         }`}
                       >
-                        {item.featured && <Sparkles className="size-2.5 text-[#0284C7]" />}
-                        <span>{copy.badge}</span>
+                        {capsule.featured && <Sparkles className="size-2.5 text-[#0284C7]" />}
+                        <span>{badge}</span>
                       </span>
                       <span className="text-[11px] font-medium text-white/65">(bss€)</span>
                     </div>
 
-                    <h2 className="mt-4 m-0 text-[20px] font-bold leading-snug tracking-[-0.02em] text-white">
-                      {copy.title}
+                    <h2 className="mt-4 m-0 text-[21px] font-bold leading-snug tracking-[-0.02em] text-white sm:text-[23px]">
+                      {title}
                     </h2>
 
-                    <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                      {item.priceNum !== undefined ? (
-                        <>
-                          <span className="text-[36px] font-extrabold leading-none tracking-[-0.03em] text-white">
-                            {item.priceNum}
-                            {item.priceSuffix ?? "$"}
-                          </span>
-                          {item.secondaryPriceNum !== undefined && (
-                            <span className="text-[20px] font-bold text-[#BAE6FD]">
-                              / {item.secondaryPriceNum}
-                              {item.priceSuffix ?? "$"}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-[24px] font-bold text-[#BAE6FD]">{copy.priceNote}</span>
-                      )}
+                    {/* Líneas reales agrupadas dentro de la misma cápsula */}
+                    <div className="mt-5 divide-y divide-white/14">
+                      {capsule.lines.map((line) => {
+                        const lineLabel = lang === "es" ? line.labelEs : line.labelEn;
+                        const linePrice = lang === "es" ? line.priceEs : line.priceEn;
+                        const lineNote = lang === "es" ? line.noteEs : line.noteEn;
+
+                        return (
+                          <div key={lineLabel} className="py-3.5 first:pt-0 last:pb-0">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                              <span className="text-[14.5px] font-medium leading-snug text-white/92 sm:text-[15px]">
+                                {lineLabel}
+                              </span>
+                              <span className="text-[22px] font-extrabold leading-none tracking-[-0.025em] text-white sm:text-[25px]">
+                                {linePrice}
+                              </span>
+                            </div>
+                            {lineNote && (
+                              <p className="mt-1 m-0 text-[12px] font-normal text-[#BAE6FD]/85">
+                                {lineNote}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-
-                    <p className="mt-1.5 m-0 text-[12px] font-medium text-white/75">{copy.priceNote}</p>
-
-                    <ul className="mt-4 mb-0 list-none space-y-2 p-0 text-[13px] text-white/88">
-                      {copy.details.map((line) => (
-                        <li key={line} className="flex items-start gap-2.5">
-                          <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-white/20 text-white">
-                            <Check className="size-2.5" strokeWidth={3} />
-                          </span>
-                          <span>{line}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
-                  {/* Botón SheenPillButton negro con mensaje único de WhatsApp por servicio */}
+                  {/* Botón SheenPillButton negro con mensaje único de WhatsApp por cápsula */}
                   <div className="mt-6 pt-2">
                     <SheenPillButton
                       variant="dark"
                       size="md"
                       className="w-full"
-                      href={CONTACT.whatsappUrl(copy.whatsappMessage)}
+                      href={CONTACT.whatsappUrl(waMsg)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       <MessageCircle className="size-4" />
-                      <span>{copy.ctaLabel}</span>
+                      <span>{cta}</span>
                       <ArrowUpRight className="size-4" />
                     </SheenPillButton>
                   </div>

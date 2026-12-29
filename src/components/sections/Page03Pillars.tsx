@@ -14,14 +14,15 @@ interface Page03PillarsProps {
 /**
  * Página 3 — Quién soy 2 (3 pilares editoriales fieles a page_03.png):
  * - Las 3 fotos entran con efecto blur suave que se limpia para mostrar la foto original 4K.
- * - Al pasar el cursor por la parte inferior de la foto en PC (o presionar la tarjeta en teléfono)
- *   se despliega el párrafo correspondiente de "Conoce más de mí" y la flecha gira apuntando
- *   hacia ARRIBA.
- * - Tocar la parte superior de la fotografía abre la imagen pura sin marco ni texto.
+ * - Al pasar el cursor por la parte inferior (PC) o presionar (teléfono) despliega la información
+ *   y la flecha gira hacia ARRIBA.
+ * - Regla #3: la info se escribe con efecto Typewriter la PRIMERA vez que se abre esa foto;
+ *   si ya se abrió antes, aparece ya escrita de inmediato.
  */
 export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
   const [ref, seen] = useInView<HTMLElement>(0.12);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [alreadyTyped, setAlreadyTyped] = useState<Record<string, boolean>>({});
 
   return (
     <section
@@ -36,6 +37,8 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
           const eyebrow = lang === "es" ? card.eyebrowEs : card.eyebrowEn;
           const title = lang === "es" ? card.titleEs : card.titleEn;
           const body = lang === "es" ? card.bodyEs : card.bodyEn;
+          const typedKey = `${card.id}-${lang}`;
+          const wasTyped = Boolean(alreadyTyped[typedKey]);
 
           return (
             <motion.article
@@ -61,7 +64,7 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
                 style={{ objectPosition: card.objectPos ?? "50% 20%" }}
               />
 
-              {/* Gradiente oscuro elegante inferior para lectura impecable */}
+              {/* Gradiente oscuro elegante inferior */}
               <div
                 aria-hidden
                 className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
@@ -71,7 +74,7 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
                 }`}
               />
 
-              {/* Zona interactiva inferior: en PC activa al pasar el cursor abajo; en teléfono al presionar */}
+              {/* Zona interactiva inferior: PC hover abajo / teléfono tap */}
               <div
                 onMouseEnter={() => {
                   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -100,7 +103,7 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
                     </h3>
                   </div>
 
-                  {/* Flecha circular: gira mirando HACIA ARRIBA cuando se muestra la información */}
+                  {/* Flecha circular mirando hacia ARRIBA cuando se muestra la info */}
                   <span
                     className="grid size-10 shrink-0 place-items-center rounded-full border border-white/75 bg-black/25 text-white backdrop-blur-md transition-transform duration-300 ease-out"
                     style={{
@@ -111,7 +114,7 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
                   </span>
                 </div>
 
-                {/* Párrafo desplegable (velocidad rápida Typewriter sin verse corrido) */}
+                {/* Párrafo desplegable: escribe la 1.ª vez, luego ya aparece escrito */}
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
@@ -119,18 +122,25 @@ export function Page03Pillars({ lang, onOpenPhoto }: Page03PillarsProps) {
                       initial={{ height: 0, opacity: 0, marginTop: 0 }}
                       animate={{ height: "auto", opacity: 1, marginTop: 14 }}
                       exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
                       <div className="rounded-2xl border border-white/18 bg-white/10 p-3.5 text-[12.5px] leading-[1.48] text-white/92 backdrop-blur-md sm:text-[13.5px]">
-                        <TypewriterText
-                          key={`${card.id}-${lang}`}
-                          start
-                          speed={3.6}
-                          delayMs={40}
-                          showCaret={false}
-                          segments={[{ text: body }]}
-                        />
+                        {wasTyped ? (
+                          <span>{body}</span>
+                        ) : (
+                          <TypewriterText
+                            key={typedKey}
+                            start
+                            speed={3.6}
+                            delayMs={40}
+                            showCaret={false}
+                            segments={[{ text: body }]}
+                            onDone={() =>
+                              setAlreadyTyped((prev) => ({ ...prev, [typedKey]: true }))
+                            }
+                          />
+                        )}
                       </div>
                     </motion.div>
                   )}

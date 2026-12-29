@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import { BRAND_LOGOS, type BrandLogo } from "@/data/mediaKitData";
 import { asset } from "@/lib/utils";
 
@@ -7,120 +6,115 @@ interface LogoCloudsSwapProps {
   active?: boolean;
 }
 
-const SLOTS_PER_ROW = 8; // Igual cantidad arriba y abajo (fiel a Página 6 del PDF: 8 arriba + 8 abajo)
-const TOTAL_SLOTS = SLOTS_PER_ROW * 2;
-
 /**
- * Logo Clouds Swap con Blur Cromático (inspirado en 21st.dev · support_596fe4b8/logo-clouds):
- * - Mantiene exactamente la misma cantidad de logos arriba y abajo (8 arriba + 8 abajo en PC,
- *   4+4 en teléfono) recorriendo los 34 logotipos oficiales reales en color original (o negro).
- * - Cada transición de entrada/salida (y el foco del cursor/toque) aplica un efecto blur luminoso
- *   que adopta automáticamente el color dominante real de la marca por la que pasa.
+ * Nube de logos continua con efecto Blur Cromático (inspirado en support_596fe4b8/logo-clouds):
+ * - 2 filas lentas continuas moviéndose de DERECHA A IZQUIERDA (17 marcas arriba + 17 marcas abajo
+ *   = misma cantidad arriba y abajo recorriendo los 34 logos reales en color original o negro).
+ * - CERO cuadrados ni cajas visibles alrededor de los logos: cada logo flota limpio sobre el blanco.
+ * - Al pasar el cursor (PC) o tocar un logo (teléfono), la fila se pausa con suavidad, el logo
+ *   destaca nítido con un halo radial orgánico (sin bordes cortados) del color real de la marca,
+ *   mientras los logos vecinos toman un sutil desenfoque tipo spotlight (logo-clouds blur).
  */
 export function LogoCloudsSwap({ active = true }: LogoCloudsSwapProps) {
-  const [slotIndices, setSlotIndices] = useState<number[]>(() =>
-    Array.from({ length: TOTAL_SLOTS }, (_, i) => i % BRAND_LOGOS.length),
-  );
-  const [swappingSlot, setSwappingSlot] = useState<number | null>(null);
-  const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
-  // Intercambio suave escalonado (estilo NexusUI LogoCloudSwap) rotando los 34 logos reales
-  useEffect(() => {
-    if (!active) return;
-    let cursorSlot = 5; // Empieza con onda visual elegante
-    let nextLogoPool = TOTAL_SLOTS;
+  const topRow = BRAND_LOGOS.slice(0, 17);
+  const bottomRow = BRAND_LOGOS.slice(17, 34);
 
-    const id = window.setInterval(() => {
-      const slotToSwap = cursorSlot % TOTAL_SLOTS;
-      const incomingIdx = nextLogoPool % BRAND_LOGOS.length;
-      setSwappingSlot(slotToSwap);
-
-      setSlotIndices((prev) => {
-        const next = [...prev];
-        // Evitar duplicado visible simultáneo
-        let candidate = incomingIdx;
-        for (let tries = 0; tries < BRAND_LOGOS.length; tries++) {
-          if (!next.includes(candidate)) break;
-          candidate = (candidate + 1) % BRAND_LOGOS.length;
-        }
-        next[slotToSwap] = candidate;
-        return next;
-      });
-
-      cursorSlot = (cursorSlot + 3) % TOTAL_SLOTS;
-      nextLogoPool = (nextLogoPool + 1) % BRAND_LOGOS.length;
-    }, 1450);
-
-    return () => window.clearInterval(id);
-  }, [active]);
-
-  const renderSlot = (slotIdx: number) => {
-    const brand: BrandLogo = BRAND_LOGOS[slotIndices[slotIdx] % BRAND_LOGOS.length];
-    const isHighlighted = activeSlot === slotIdx || swappingSlot === slotIdx;
+  const renderRow = (row: BrandLogo[], rowId: string, durationSec: number) => {
+    const rowHasHover = hoveredKey !== null && hoveredKey.startsWith(`${rowId}-`);
 
     return (
-      <div
-        key={slotIdx}
-        onMouseEnter={() => setActiveSlot(slotIdx)}
-        onMouseLeave={() => setActiveSlot((cur) => (cur === slotIdx ? null : cur))}
-        onClick={() => setActiveSlot((cur) => (cur === slotIdx ? null : slotIdx))}
-        className="group relative flex h-[86px] cursor-pointer flex-col items-center justify-center rounded-2xl px-2 py-2 transition-transform duration-300 hover:scale-[1.06] sm:h-[104px]"
-      >
-        {/* Halo blur dinámico que adopta el color real de la marca por la que pasa */}
-        <motion.div
+      <div className="relative w-full overflow-x-clip py-5">
+        {/* Bordes con desvanecimiento blur suave izquierda y derecha */}
+        <div
           aria-hidden
-          animate={{
-            opacity: isHighlighted ? 0.34 : 0,
-            scale: isHighlighted ? 1.18 : 0.72,
-          }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute inset-2 rounded-full blur-[22px]"
-          style={{ background: brand.glowColor }}
+          className="pointer-events-none absolute inset-y-0 left-0 z-20 w-16 bg-gradient-to-r from-white via-white/85 to-transparent sm:w-28"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 z-20 w-16 bg-gradient-to-l from-white via-white/85 to-transparent sm:w-28"
         />
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${slotIdx}-${brand.slug}`}
-            initial={{ opacity: 0, filter: "blur(10px)", scale: 0.86, y: 6 }}
-            animate={{ opacity: 1, filter: "blur(0px)", scale: 1, y: 0 }}
-            exit={{ opacity: 0, filter: "blur(10px)", scale: 0.88, y: -6 }}
-            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex w-full flex-col items-center justify-center gap-1.5"
-          >
-            <div className="flex h-[36px] w-full max-w-[108px] items-center justify-center sm:h-[42px] sm:max-w-[122px]">
-              <img
-                src={asset(`assets/logos/${brand.file}`)}
-                alt={brand.name}
-                draggable={false}
-                className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                style={{
-                  height: brand.file.endsWith(".svg") ? "32px" : "auto",
-                  filter: isHighlighted
-                    ? `drop-shadow(0 6px 14px ${brand.glowColor}55)`
-                    : "drop-shadow(0 2px 6px rgba(10,13,18,0.06))",
-                }}
-              />
+        <div
+          className="flex w-max items-center"
+          style={{
+            animation: active ? `marquee-rtl ${durationSec}s linear infinite` : "none",
+            animationPlayState: rowHasHover ? "paused" : "running",
+            willChange: "transform",
+          }}
+        >
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex shrink-0 items-center gap-12 pr-12 sm:gap-16 sm:pr-16">
+              {row.map((brand) => {
+                const key = `${rowId}-${dup}-${brand.slug}`;
+                const isSelf = hoveredKey === key;
+                const isDimmed = hoveredKey !== null && !isSelf;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-label={brand.name}
+                    onMouseEnter={() => {
+                      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                        setHoveredKey(key);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                        setHoveredKey((cur) => (cur === key ? null : cur));
+                      }
+                    }}
+                    onClick={() => setHoveredKey((cur) => (cur === key ? null : key))}
+                    className="relative flex h-[64px] w-[112px] shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 focus:outline-none sm:h-[72px] sm:w-[132px]"
+                    style={{
+                      transform: isSelf ? "scale(1.16)" : "scale(1)",
+                      opacity: isDimmed ? 0.36 : 1,
+                      filter: isDimmed ? "blur(3.2px)" : "blur(0px)",
+                      transition:
+                        "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, filter 320ms ease",
+                    }}
+                  >
+                    {/* Halo radial circular 100% orgánico (cero cuadrado!) con el color real de la marca */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[120px] w-[150px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                      style={{
+                        background: `radial-gradient(circle, ${brand.glowColor}55 0%, ${brand.glowColor}1E 42%, transparent 72%)`,
+                        opacity: isSelf ? 1 : 0,
+                        transform: `translate(-50%, -50%) scale(${isSelf ? 1.15 : 0.7})`,
+                        transition: "opacity 320ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      }}
+                    />
+
+                    <img
+                      src={asset(`assets/logos/${brand.file}`)}
+                      alt={brand.name}
+                      draggable={false}
+                      className="relative z-10 max-h-[42px] max-w-full object-contain sm:max-h-[48px]"
+                      style={{
+                        height: brand.file.endsWith(".svg") ? "36px" : "auto",
+                        filter: isSelf
+                          ? `drop-shadow(0 8px 18px ${brand.glowColor}66)`
+                          : "none",
+                        transition: "filter 300ms ease",
+                      }}
+                    />
+                  </button>
+                );
+              })}
             </div>
-            <span className="max-w-full truncate text-[10.5px] font-medium tracking-[-0.01em] text-[#0A0D12]/52 transition-colors group-hover:text-[#0A0D12]/88">
-              {brand.name}
-            </span>
-          </motion.div>
-        </AnimatePresence>
+          ))}
+        </div>
       </div>
     );
   };
 
   return (
-    <div className="w-full space-y-3 sm:space-y-5">
-      {/* Fila superior (8 logos en PC · 4×2 equilibrado en teléfono) */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-8">
-        {Array.from({ length: SLOTS_PER_ROW }, (_, i) => renderSlot(i))}
-      </div>
-
-      {/* Fila inferior (misma cantidad exacta: 8 logos en PC · 4×2 en teléfono) */}
-      <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:grid-cols-8">
-        {Array.from({ length: SLOTS_PER_ROW }, (_, i) => renderSlot(SLOTS_PER_ROW + i))}
-      </div>
+    <div className="w-full space-y-2 sm:space-y-4">
+      {renderRow(topRow, "top", 56)}
+      {renderRow(bottomRow, "bot", 62)}
     </div>
   );
 }

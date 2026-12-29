@@ -237,7 +237,7 @@ export function DuAppleAssistant({ lang, onJumpSection, onOpenPolas }: DuAppleAs
         ];
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[90] flex flex-col items-end sm:bottom-6 sm:right-7">
+    <div className="pointer-events-none fixed bottom-20 right-4 z-[90] flex flex-col items-end sm:bottom-24 sm:right-9">
       {/* Ventana de conversación estilo Apple Messages (cristal + blur) */}
       <AnimatePresence>
         {open && (
