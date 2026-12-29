@@ -1,0 +1,367 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* ==========================================================================
+   Dubraska Soto — Media Kit 2027 (PC & Mobile · COEV Design)
+   Paleta calibrada directamente de MEDIA KIT DU.pdf:
+   - Portada & Medidas cielo: #F4F5F7 -> #D5ECFE -> #B2DDFF
+   - Crema editorial (P2, P5): #FFF3E7 -> #FFF8F1
+   - Blanco puro (P3, P6, P8, P9): #FFFFFF
+   - Tarjeta contacto gris Apple: #F3F4F6
+   - Tinta profunda: #0A0D12
+   ========================================================================== */
+@theme {
+  --font-sans: "Inter Variable", "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Arial, sans-serif;
+  --color-sky-soft: #d5ecfe;
+  --color-sky-vivid: #b2ddff;
+  --color-sky-accent: #2aa8f4;
+  --color-cream: #fff4ea;
+  --color-ink: #0a0d12;
+}
+
+@property --tilt-sky-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #ffffff;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.015em;
+  background: #ffffff;
+  color: #0a0d12;
+  overflow-x: clip;
+}
+
+::selection {
+  background: #bae6fd;
+  color: #0a0d12;
+}
+
+/* Cursor tipo máquina de escribir */
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.05em;
+  transform: translateY(0.08em);
+  background: currentColor;
+  border-radius: 1px;
+  animation: caret-blink 0.85s steps(1) infinite;
+}
+
+/* ==========================================================================
+   Sheen Pill Button (21st.dev · bidyut10/sheen-pill-button)
+   - Variante dark (por defecto): negro con letras blancas, capa de brillo
+     diagonal, banda superior luminosa y rim-wire nítido al hover/tap.
+   - Variante light (Página 9 Contáctame): blanco cristal con el mismo efecto.
+   ========================================================================== */
+.du-sheen-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.du-sheen-pill-dark {
+  background: linear-gradient(180deg, #1b1f26 0%, #090b0f 55%, #050608 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 10px 26px rgba(10, 13, 18, 0.26),
+    0 2px 8px rgba(10, 13, 18, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+}
+
+.du-sheen-pill-dark:hover {
+  transform: translateY(-1.5px) scale(1.02);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 16px 34px rgba(10, 13, 18, 0.34),
+    0 0 0 3px rgba(178, 221, 255, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+}
+
+.du-sheen-pill-dark:active {
+  transform: scale(0.97);
+}
+
+.du-sheen-pill-light {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 247, 251, 0.9) 100%);
+  color: #0a0d12;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 8px 22px rgba(15, 23, 42, 0.08),
+    0 1px 4px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(148, 163, 184, 0.18);
+}
+
+.du-sheen-pill-light:hover {
+  transform: translateY(-1.5px) scale(1.02);
+  border-color: rgba(178, 221, 255, 0.95);
+  box-shadow:
+    0 14px 30px rgba(14, 165, 233, 0.16),
+    0 0 0 3px rgba(178, 221, 255, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 1);
+}
+
+.du-sheen-pill-light:active {
+  transform: scale(0.97);
+}
+
+/* Banda luminosa superior + destello diagonal al pasar cursor / presionar */
+.du-sheen-pill::before {
+  content: "";
+  position: absolute;
+  inset: 1px 12% auto 12%;
+  height: 1px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.du-sheen-pill::after {
+  content: "";
+  position: absolute;
+  inset: -25% -40%;
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.56) 50%,
+    rgba(255, 255, 255, 0.22) 53%,
+    transparent 66%
+  );
+  transform: translateX(-115%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.du-sheen-pill-light::after {
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    rgba(178, 221, 255, 0.45) 48%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(178, 221, 255, 0.35) 54%,
+    transparent 68%
+  );
+}
+
+.du-sheen-pill:hover::after,
+.du-sheen-pill:focus-visible::after {
+  transform: translateX(115%);
+}
+
+/* ==========================================================================
+   Apple Liquid Glass (Navbar flotante, Du iMessage & Tarifas Cristal)
+   ========================================================================== */
+.apple-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 251, 255, 0.74) 100%);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 36px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.05),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
+}
+
+.apple-crystal-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(232, 245, 255, 0.14) 55%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 24px 60px rgba(3, 12, 24, 0.34),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+}
+
+/* Pricing Tilt animated crystal rim */
+@keyframes du-tilt-sky-spin {
+  from {
+    --tilt-sky-angle: 0deg;
+  }
+  to {
+    --tilt-sky-angle: 360deg;
+  }
+}
+
+.du-crystal-beam {
+  position: relative;
+}
+
+.du-crystal-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.75px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tilt-sky-angle),
+    rgba(255, 255, 255, 0.16) 0deg,
+    rgba(255, 255, 255, 0.16) 225deg,
+    rgba(125, 211, 252, 0.92) 285deg,
+    #ffffff 320deg,
+    rgba(56, 189, 248, 0.85) 348deg,
+    rgba(255, 255, 255, 0.16) 360deg
+  );
+  animation: du-tilt-sky-spin 4.4s linear infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Marquee continuo derecha -> izquierda (Página 2 logos B&N) */
+@keyframes marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-bw-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-bw-track:hover,
+.marquee-bw-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* Shake OTP error */
+@keyframes otp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-8px);
+  }
+  36% {
+    transform: translateX(7px);
+  }
+  54% {
+    transform: translateX(-5px);
+  }
+  72% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-otp-shake {
+  animation: otp-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Flotación suave Du */
+@keyframes du-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-du-float {
+  animation: du-float 3.4s ease-in-out infinite;
+}
+
+/* Protección web para página privada de tarifas */
+.no-capture {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media print {
+  .private-pricing-root {
+    display: none !important;
+  }
+}
+
+/* Scrollbar elegante */
+.du-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 165, 233, 0.38) transparent;
+}
+.du-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.du-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.du-scroll::-webkit-scrollbar-thumb {
+  background: rgba(14, 165, 233, 0.38);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-bw-track,
+  .du-crystal-beam,
+  .animate-du-float {
+    animation: none;
+  }
+}
